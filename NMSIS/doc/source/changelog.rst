@@ -8,6 +8,10 @@ V1.7.0-dev
 
 This is the version of ``V1.7.0`` release, still in development.
 
+* **NMSIS-DSP**
+
+  - Fix DCT4 test state buffer sizes to prevent out-of-bounds RFFT output writes.
+
 V1.6.0
 ------
 

@@ -27,19 +27,19 @@ uint8_t ifftFlag = 0;
 uint8_t doBitReverse = 1;
 
 // f32
-float32_t f32_state[DCT4SIZE] = {0};
+float32_t f32_state[2 * DCT4SIZE] = {0};
 float32_t dct4_testinput_f32_50hz_200Hz[DCT4SIZE];
 float32_t dct4_testinput_f32_50hz_200Hz_ref[DCT4SIZE];
 float32_t dct4_testinput_f32_50hz_200Hz_q31[DCT4SIZE];
 float32_t testOutput_f32[DCT4SIZE], testOutput_f32_ref[DCT4SIZE];
 //q31_t
-q31_t q31_state[DCT4SIZE] = {0};
+q31_t q31_state[2 * DCT4SIZE] = {0};
 
 q31_t dct4_testinput_q31_50hz_200Hz[DCT4SIZE];
 q31_t dct4_testinput_q31_50hz_200Hz_ref[DCT4SIZE];
 
 //q15_t
-q15_t q15_state[DCT4SIZE] = {0};
+q15_t q15_state[2 * DCT4SIZE] = {0};
 q15_t dct4_testinput_q15_50hz_200Hz[DCT4SIZE];
 q15_t dct4_testinput_q15_50hz_200Hz_ref[DCT4SIZE];
 
