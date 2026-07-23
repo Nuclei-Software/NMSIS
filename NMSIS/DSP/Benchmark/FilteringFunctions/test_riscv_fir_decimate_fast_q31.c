@@ -12,7 +12,7 @@ void firDecimate_riscv_fir_decimate_fast_q31(void)
     q31_t decimate_q31_output[TEST_LENGTH_SAMPLES];
 
     generate_rand_q31(testInput_q31_50Hz_200Hz, TEST_LENGTH_SAMPLES);
-    generate_rand_q31(firCoeffLP_q31, TEST_LENGTH_SAMPLES);
+    generate_rand_q31(firCoeffLP_q31, NUM_TAPS);
     /* clang-format off */
     riscv_fir_decimate_instance_q31 S;
     /* clang-format on */

@@ -12,7 +12,7 @@ void firLattice_riscv_fir_lattice_f32(void)
     float32_t lattice_f32_output[TEST_LENGTH_SAMPLES];
 
     generate_rand_f32(testInput_f32_50Hz_200Hz, TEST_LENGTH_SAMPLES);
-    generate_rand_f32(firCoeffs32LP, TEST_LENGTH_SAMPLES);
+    generate_rand_f32(firCoeffs32LP, NUM_TAPS);
     /* clang-format off */
     riscv_fir_lattice_instance_f32 S;
     /* clang-format on */
