@@ -90,8 +90,9 @@ riscv_status ref_mat_mult_fast_q15(const riscv_matrix_instance_q15 *pSrcA,
             sum = 0;
 
             for (i = 0; i < innerSize; i++) {
-                sum += (q31_t)(pSrcA->pData[r * innerSize + i]) *
-                       pSrcB->pData[i * outC + c];
+                sum = ref_sat_q31((q63_t)sum +
+                                  (q31_t)pSrcA->pData[r * innerSize + i] *
+                                  pSrcB->pData[i * outC + c]);
 
             }
             pDst->pData[r * outC + c] = sum >> 15;

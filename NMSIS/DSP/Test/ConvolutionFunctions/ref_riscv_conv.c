@@ -253,8 +253,6 @@ riscv_status ref_conv_partial_fast_opt_q15(q15_t *pSrcA, uint32_t srcALen,
                                          q15_t *pScratch2)
 {
 
-    const q15_t *pIn1 = pSrcA;                     /* InputA pointer */
-    const q15_t *pIn2 = pSrcB;                     /* InputB pointer */
     q31_t sum;                                     /* Accumulator */
     uint32_t i, j;                                 /* Loop counters */
     riscv_status status;                           /* Status of Partial convolution */
@@ -280,17 +278,19 @@ riscv_status ref_conv_partial_fast_opt_q15(q15_t *pSrcA, uint32_t srcALen,
                 if (((i - j) < srcBLen) && (j < srcALen))
                 {
                     /* z[i] += x[i-j] * y[j] */
-                    sum += (q31_t)pSrcA[j] * pSrcB[i - j];
+                    sum = ref_sat_q31((q63_t)sum +
+                                      (q31_t)pSrcA[j] * pSrcB[i - j]);
                 }
             }
 
             /* Store the output in the destination buffer */
-            pDst[i] = ref_sat_q15(sum >> 15U);
+            pDst[i] = (q15_t)(sum >> 15U);
         }
 
         /* Set status as RISCV_MATH_SUCCESS */
         status = RISCV_MATH_SUCCESS;
     }
+    return status;
 }
 
 void ref_conv_fast_q15(q15_t *pSrcA, uint32_t srcALen, q15_t *pSrcB,
@@ -310,7 +310,8 @@ void ref_conv_fast_q15(q15_t *pSrcA, uint32_t srcALen, q15_t *pSrcB,
             /* Check the array limitations */
             if ((i - j < srcBLen) && (j < srcALen)) {
                 /* z[i] += x[i-j] * y[j] */
-                sum += (q31_t)pSrcA[j] * pSrcB[i - j];
+                sum = ref_sat_q31((q63_t)sum +
+                                  (q31_t)pSrcA[j] * pSrcB[i - j]);
             }
         }
 
@@ -337,12 +338,13 @@ void ref_conv_fast_opt_q15(q15_t *pSrcA, uint32_t srcALen, q15_t *pSrcB,
             /* Check the array limitations */
             if ((i - j < srcBLen) && (j < srcALen)) {
                 /* z[i] += x[i-j] * y[j] */
-                sum += (q31_t)pSrcA[j] * pSrcB[i - j];
+                sum = ref_sat_q31((q63_t)sum +
+                                  (q31_t)pSrcA[j] * pSrcB[i - j]);
             }
         }
 
         /* Store the output in the destination buffer */
-        pDst[i] = ref_sat_q15(sum >> 15U);
+        pDst[i] = (q15_t)(sum >> 15U);
     }
 }
 
@@ -398,7 +400,23 @@ riscv_status ref_conv_partial_fast_q15(q15_t *pSrcA, uint32_t srcALen,
                                      q15_t *pDst, uint32_t firstIndex,
                                      uint32_t numPoints)
 {
-    ref_conv_partial_q15(pSrcA, srcALen, pSrcB, srcBLen, pDst, firstIndex, numPoints);
+    q31_t sum;
+    uint32_t i, j;
+
+    if ((firstIndex + numPoints) > (srcALen + srcBLen - 1U)) {
+        return RISCV_MATH_ARGUMENT_ERROR;
+    }
+
+    for (i = firstIndex; i < firstIndex + numPoints; i++) {
+        sum = 0;
+        for (j = 0; j <= i; j++) {
+            if ((i - j < srcBLen) && (j < srcALen)) {
+                sum = ref_sat_q31((q63_t)sum +
+                                  (q31_t)pSrcA[j] * pSrcB[i - j]);
+            }
+        }
+        pDst[i] = (q15_t)(sum >> 15U);
+    }
 
     return RISCV_MATH_SUCCESS;
 }
@@ -750,7 +768,7 @@ void ref_correlate_fast_q15(q15_t *pSrcA, uint32_t srcALen, q15_t *pSrcB,
 {
     q15_t *pIn1 = pSrcA;                  /* inputA pointer               */
     q15_t *pIn2 = pSrcB + (srcBLen - 1U); /* inputB pointer               */
-    q63_t sum;                            /* Accumulators                  */
+    q31_t sum;                            /* Accumulators                  */
     int32_t i = 0U, j;                    /* loop counters */
     uint32_t inv = 0U;                    /* Reverse order flag */
     uint32_t tot = 0U;                    /* Length */
@@ -795,7 +813,8 @@ void ref_correlate_fast_q15(q15_t *pSrcA, uint32_t srcALen, q15_t *pSrcB,
             /* Check the array limitations */
             if ((((i - j) < srcBLen) && (j < srcALen))) {
                 /* z[i] += x[i-j] * y[j] */
-                sum += ((q31_t)pIn1[j] * pIn2[-((int32_t)i - j)]);
+                sum = ref_sat_q31((q63_t)sum +
+                                  (q31_t)pIn1[j] * pIn2[-((int32_t)i - j)]);
             }
         }
         /* Store the output in the destination buffer */
@@ -856,14 +875,15 @@ void ref_correlate_fast_opt_q15(q15_t *pSrcA, uint32_t srcALen, q15_t *pSrcB,
             /* Check the array limitations */
             if ((((i - j) < srcBLen) && (j < srcALen))) {
                 /* z[i] += x[i-j] * y[j] */
-                sum += ((q31_t)pIn1[j] * pIn2[-((int32_t)i - j)]);
+                sum = ref_sat_q31((q63_t)sum +
+                                  (q31_t)pIn1[j] * pIn2[-((int32_t)i - j)]);
             }
         }
         /* Store the output in the destination buffer */
         if (inv == 1)
-            *pDst-- = (q15_t)ref_sat_q15(sum >> 15U);
+            *pDst-- = (q15_t)(sum >> 15U);
         else
-            *pDst++ = (q15_t)ref_sat_q15(sum >> 15U);
+            *pDst++ = (q15_t)(sum >> 15U);
     }
 }
 

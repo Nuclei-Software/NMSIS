@@ -206,7 +206,7 @@ void ref_negate_q7(q7_t *pSrc, q7_t *pDst, uint32_t blockSize)
     uint32_t i;
 
     for (i = 0; i < blockSize; i++) {
-        pDst[i] = -pSrc[i];
+        pDst[i] = ref_sat_q7(-(q15_t)pSrc[i]);
     }
 }
 
