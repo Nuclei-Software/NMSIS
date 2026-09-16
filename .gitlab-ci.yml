@@ -664,7 +664,7 @@ deploy_website:
     - build_doc
   tags:
     - env::shell
-    - host::whss1
+    - host::whss9
   script:
     - ./.ci/ftp_deploy.sh $FTPUSER $FTPPWD $FTPSERVER NMSIS/doc/build/html nmsis
 
