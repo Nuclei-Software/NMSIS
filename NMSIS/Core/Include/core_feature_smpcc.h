@@ -46,6 +46,13 @@
  * \ingroup NMSIS_Core_Registers
  * \brief   Type definitions and defines for smpcc registers.
  *
+ * NOTE: The \p client_id parameters used by the SMPCC APIs are the **hart index** inside the
+ * cluster (a continuous number used to address the per-client SMPCC registers, such as the
+ * CLIENT_ERR_STATUS/CLIENT_WAY_MASK arrays, or the client_sel field in the PMON registers),
+ * which is returned by NMSIS API __get_hart_index() (the local hart id minus the optional
+ * __HARTID_OFFSET), it is NOT the full mhartid value returned by __get_hart_id(), see
+ * core_feature_base.h for the difference between the hart related concepts.
+ *
  * @{
  */
 
@@ -558,7 +565,7 @@ typedef union
     struct {
         __IOM uint32_t cc_l2_err_msk:1;         /*!< bit:     0 mask L2 double bit error output */
         __IOM uint32_t cc_core_err_mask:1;      /*!< bit:     1 mask core double bit error output */
-        __IM uint32_t _reserved:29;             /*!< bit:     2..31 reserved */
+        __IM uint32_t _reserved:30;             /*!< bit:     2..31 reserved */
     } b;                                        /*!< Structure used for bit  access */
     uint32_t w;                                 /*!< Type      used for word access */
 } ECC_ERR_MSK_Type;

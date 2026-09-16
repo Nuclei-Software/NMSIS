@@ -8,6 +8,40 @@ V1.7.0-dev
 
 This is the version of ``V1.7.0`` release, still in development.
 
+* **NMSIS-Core**
+
+  - Introduce ``CFG_SOC_CLUSTERID_OFS`` (default 8) and ``CFG_SOC_LOCAL_HARTID_MASK`` macros to
+    configure the cluster id / local hart id bit-field split in the ``mhartid``/``shartid`` CSR,
+    replacing the hardcoded bit 8 / 0xFF assumptions in ``core_feature_base.h``
+
+    - These macros should be defined in the SoC feature header ``socfeature.h``, which is
+      included **before** ``nmsis_core.h`` (normally via ``<Device>.h``); if not defined there,
+      the default fallback values are used
+  - Clarify the semantics of the hart related APIs in ``core_feature_base.h``: full hart id
+    (``__get_hart_id``), cluster id (``__get_cluster_id``), local hart id (``__get_local_hart_id``,
+    new), and hart index (``__get_hart_index``, the value used to address per-hart resources);
+
+    - Add new ``__get_local_hart_id()`` / ``__get_local_hart_id_s()`` APIs
+    - Update ``__get_cluster_id()`` / ``__get_cluster_id_s()`` to use ``CFG_SOC_CLUSTERID_OFS``
+    - Update ``__get_hart_index()`` / ``__get_hart_index_s()`` to mask the local hart id with
+      ``CFG_SOC_LOCAL_HARTID_MASK`` before applying ``__HARTID_OFFSET``
+
+  - Update ``core_feature_plic.h``, ``core_feature_timer.h``, ``core_feature_cidu.h`` and
+    ``core_feature_smpcc.h`` documentation to clarify that per-hart resources (PLIC context ID,
+    system timer MSIP/compare registers, CIDU ``core_id``, SMPCC ``client_id``) are addressed by
+    the hart index instead of the full hart id
+  - Clear the SSIP bit in the ``sip`` CSR in ``SysTimer_ClearHartSWIRQ_S`` so the supervisor mode
+    software interrupt can also be cleared in PLIC interrupt mode (a no-op in ECLIC mode)
+  - Add ``MTLB_CTL_ECC_EN``/``MTLB_CTL_ECC_EXCP_EN``/``MTLB_CTL_ECC_CHK_EN`` macros and Nuclei
+    custom core interrupt numbers (``IRQ_CCICI`` 16, ``IRQ_CCERR`` 17, ``IRQ_BWEI`` 18) in
+    ``riscv_encoding.h``
+  - Add new HPM event macros (``EVENT_TYPE_1_ICACHE_PREFETCH_MISS`` and VPU instruction commit
+    events for event type 2) and remove the duplicated ``EVENT_TYPE_3_ICACHE_PREFETCH_MISS``
+    define in ``nmsis_bench.h``
+  - Fix ``CSR_DILM_CTL_Type`` typo to ``CSR_MDLM_CTL_Type`` in ``core_feature_base.h``
+  - Fix ``_reserved`` bit width of ``ECC_ERR_MSK_Type`` (29 to 30) in ``core_feature_smpcc.h``
+  - Remove unused variable in ``CIDU_ResetFirstClaimMode`` in ``core_feature_cidu.h``
+
 * **NMSIS-DSP**
 
   - Fix DCT4 test state buffer sizes to prevent out-of-bounds RFFT output writes.

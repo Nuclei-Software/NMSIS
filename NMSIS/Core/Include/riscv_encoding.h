@@ -308,6 +308,10 @@
 #define MCACHE_CTL_DC_ECC_CHK_EN    (1<<21)
 #define MCACHE_CTL_DC_CMO_PF_EN     (1<<22)
 
+#define MTLB_CTL_ECC_EN             (1<<0)
+#define MTLB_CTL_ECC_EXCP_EN        (1<<1)
+#define MTLB_CTL_ECC_CHK_EN         (1<<6)
+
 #define MTVT2_MTVT2EN               (1<<0)
 #define MTVT2_COMMON_CODE_ENTRY     (((1ULL<<((__riscv_xlen)-2))-1)<<2)
 
@@ -438,6 +442,10 @@
 #define IRQ_COP      12
 #define IRQ_HOST     13
 
+/* === Nuclei Custom Core Interrupt Numbers === */
+#define IRQ_CCICI    16    /*!< CIDU Inter-processor interrupt */
+#define IRQ_CCERR    17    /*!< L2C interrupt */
+#define IRQ_BWEI     18    /*!< Bus error interrupt */
 
 /* === FPU FRM Rounding Mode === */
 /** FPU Round to Nearest, ties to Even */
