@@ -41,6 +41,8 @@ This is the version of ``V1.7.0`` release, still in development.
   - Fix ``CSR_DILM_CTL_Type`` typo to ``CSR_MDLM_CTL_Type`` in ``core_feature_base.h``
   - Fix ``_reserved`` bit width of ``ECC_ERR_MSK_Type`` (29 to 30) in ``core_feature_smpcc.h``
   - Remove unused variable in ``CIDU_ResetFirstClaimMode`` in ``core_feature_cidu.h``
+  - Add ``IINFO_EnableCCShort()`` and ``IINFO_DisableCCShort()`` APIs in ``core_feature_iinfo.h``
+    to enable or disable cluster cache short access.
 
 * **NMSIS-DSP**
 
