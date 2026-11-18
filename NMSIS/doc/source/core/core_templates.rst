@@ -112,6 +112,33 @@ Silicon vendors add to these template files the following information:
    +-------------------------------------------+----------------------------------------------------------------------------+
    | Device/Include/system_Device.h            | Generic system device configuration include file.                          |
    +-------------------------------------------+----------------------------------------------------------------------------+
+   | Device/Include/cpufeature.h               | Generic CPU feature header file.                                           |
+   |                                           |                                                                            |
+   |                                           | Defines CPU level features (``CFG_HAS_*``) for the Nuclei CPU.             |
+   +-------------------------------------------+----------------------------------------------------------------------------+
+   | Device/Include/socfeature.h               | SoC feature header file (see note below).                                  |
+   |                                           |                                                                            |
+   |                                           | Optional; may not exist in the template yet. Defines SoC level features    |
+   |                                           | such as the cluster id / local hart id layout in the mhartid/shartid CSR.  |
+   |                                           | Refer to the socfeature.h in evalsoc in the Nuclei SDK.                    |
+   +-------------------------------------------+----------------------------------------------------------------------------+
+
+.. note::
+   **SoC feature configuration (``socfeature.h``)**.
+
+   ``CFG_SOC_CLUSTERID_OFS`` and the derived ``CFG_SOC_LOCAL_HARTID_MASK`` configure how the
+   cluster id and the local hart id are split in the ``mhartid``/``shartid`` CSR. They should be
+   defined in a SoC feature header ``socfeature.h``, which **must be included before** ``nmsis_core.h``
+   (normally via ``<Device>.h``). If not defined, the default fallback values are used
+   (``CFG_SOC_CLUSTERID_OFS`` = 8, ``CFG_SOC_LOCAL_HARTID_MASK`` derived from it, clamped to ``0x7FF``).
+
+   The current template files do not yet provide a ``socfeature.h``, so they fall back to these
+   defaults. For a real SoC please create your own ``socfeature.h`` (refer to the reference
+   implementation in `evalsoc in the Nuclei SDK`_) and include it before ``nmsis_core.h``.
+
+   .. caution::
+      The template files and its explaination may be outdated, please directly take
+      `evalsoc in the Nuclei SDK`_ support source code as reference device templates.
 
 .. Note::
     The template files for silicon vendors are placed under *./Device/_Template_Vendor/Vendor/*.

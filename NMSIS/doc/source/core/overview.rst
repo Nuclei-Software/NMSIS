@@ -17,6 +17,14 @@ the device peripherals. In detail it defines:
    **ECLIC**, **PLIC**, **CIDU**, **PMA**, **PMP/sPMP/SMPU Registers**,
    **DSP Registers**, **FPU registers**, and **Core Access Functions**.
 
+-  **Hart related APIs** to access the ``mhartid``/``shartid`` CSR with four
+   distinguished concepts: **full hart id** (``__get_hart_id``), **cluster id**
+   (``__get_cluster_id``), **local hart id** (``__get_local_hart_id``), and
+   **hart index** (``__get_hart_index``). The cluster id / local hart id
+   bit-field split is configured by ``CFG_SOC_CLUSTERID_OFS`` /
+   ``CFG_SOC_LOCAL_HARTID_MASK`` in the SoC feature header ``socfeature.h``,
+   which must be included **before** ``nmsis_core.h``.
+
 -  **Standard core exception/interrupt names** to interface to system
    exceptions or interrupts without having compatibility issues.
 

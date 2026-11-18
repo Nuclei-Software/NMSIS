@@ -34,7 +34,7 @@ Stage1: Interrupt and Exception initialization
   * Initialize NMI entry and set default NMI handler
   * Initialize exception entry to early exception entry in ``startup_<Device>.S``
   * Initialize vector table entry and set default interrupt handler
-  * Initialize Interrupt mode as ECLIC mode. (ECLIC mode is proposed. Default mode is CLINT mode)
+  * Initialize Interrupt mode as ECLIC mode. (ECLIC mode is proposed. To use ECLIC mode, it needs to be switched from the default CLINT mode during startup)
 
 Stage2: Hardware initialization
   * Enable FPU if necessary

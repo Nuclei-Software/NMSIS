@@ -20,9 +20,86 @@ Click `Interrupt`_ to learn more about interrupt handling in Nuclei processor co
 NMI Interrupt
 -------------
 
-`NMI interrupt`_ entry is stored by **CSR_MNVEC**.
-If CSR_MMSIC[9] is 1 then NMI entry is the same as **Exception** which get from CSR_MTVEC.
-If CSR_MMSIC[9] is 1 NMI entry is reset vector.
+`NMI interrupt`_ entry is stored by **CSR_MNVEC**. ``CSR_MMISC_CTL[9]``
+(``NMI_CAUSE_FFF``) selects which address the NMI entry takes:
+
+- ``CSR_MMISC_CTL[9]`` is ``1``: the NMI entry is the same as the **Exception** entry,
+  both use the address programmed in ``CSR_MTVEC``, and writing ``CSR_MNVEC`` is ignored.
+- ``CSR_MMISC_CTL[9]`` is ``0``: ``CSR_MNVEC`` itself is the NMI entry. On a core without
+  the Smrnmi extension ``CSR_MNVEC`` reads back as the reset vector and cannot be written.
+
+The entry can be read and programmed with ``__get_nmi_entry()`` and ``__set_nmi_entry()``,
+see :ref:`core_api_csr_access`.
+
+Resumable NMI (Smrnmi) and Double Trap (Smdbltrp)
+-------------------------------------------------
+
+Nuclei cores implementing the Smrnmi and Smdbltrp extensions run the NMI handler
+resumably: the handler has its own entry, its own register set and its own stack
+pointer, so it can ``mret`` back to the interrupted code instead of resetting the
+core. The extensions are optional and are reported by ``IINFO_IsSmrnmiSupported()``,
+``IINFO_IsSmdbltrpSupported()`` and ``IINFO_IsSsdbltrpSupported()``, and by the
+``__DBLTRP_PRESENT`` macro built from ``CFG_HAS_ISA_DBLTRP``.
+
+The RNMI/double trap state is kept in the following CSRs and status bits:
+
+.. list-table:: RNMI and double trap registers
+   :header-rows: 1
+
+   * - Name
+     - Addr
+     - Description
+   * - ``CSR_MNVEC``
+     - 0x7C3
+     - RNMI/double trap entry address.
+   * - ``CSR_MNSCRATCH``
+     - 0x740
+     - Scratch register; the Nuclei RNMI entry swaps ``sp`` with it, so it holds the RNMI stack pointer.
+   * - ``CSR_MNEPC``
+     - 0x741
+     - Program counter of the interrupted instruction.
+   * - ``CSR_MNCAUSE``
+     - 0x742
+     - Cause that entered the RNMI handler.
+   * - ``CSR_MNSTATUS``
+     - 0x744
+     - ``NMIE`` (bit 3), ``MNPV`` (bit 7), ``MNPELP`` (bit 9) and ``MNPP`` (bits 11:12).
+   * - ``mstatus.MDT``
+     - bit 62
+     - Set while a trap is handled; a trap taken with MDT=1 becomes a double trap. ``mstatush.MDT`` (bit 30) on RV32.
+   * - ``sstatus.SDT``
+     - bit 24
+     - S-mode counterpart of MDT (Ssdbltrp).
+   * - ``menvcfg.DTE``
+     - bit 59
+     - Delegate the S-mode double trap to S-mode (Ssdbltrp).
+
+The SoC startup already does the whole setup in ``RNMI_Init()`` for the Nuclei BSP,
+the steps are:
+
+1. clear ``CSR_MMISC_CTL[9]`` (``NMI_CAUSE_FFF``) so that ``CSR_MNVEC`` stops following
+   ``CSR_MTVEC`` and becomes writable;
+2. set ``CSR_MMISC_CTL`` ``RNMI_DBTR_EN`` (bit 25), the RNMI and double trap extensions are
+   disabled by default and behave as not implemented while the bit is 0;
+3. put the RNMI stack pointer into ``CSR_MNSCRATCH`` with ``__set_MNSCRATCH()``;
+4. install the handler with ``__set_nmi_entry()``;
+5. clear ``mstatus.MDT`` with ``__clear_MDT()``, it resets to 1 and would otherwise block
+   enabling ``mstatus.MIE``;
+6. set ``mnstatus.NMIE`` with ``__set_NMIE()``, RNMIs are masked out of reset.
+
+The application only needs to provide its own RNMI handler instead of the weak
+default one.
+
+A trap taken while ``mstatus.MDT`` is already 1 - for example an exception or an NMI
+inside an exception handler - cannot be recovered by the core, so it raises a double
+trap: the core jumps to the RNMI entry with ``mncause`` set to ``CAUSE_DOUBLE_TRAP``
+(``0x10``) while ``mnepc`` keeps the original program counter.
+``DOUBLE_TRAP_FAULT`` (``1 << CAUSE_DOUBLE_TRAP``) is the matching non-delegatable
+exception mask. The handler reads the state with ``__get_MNCAUSE()``,
+``__get_MNEPC()``, ``__get_MNSTATUS()`` and ``__get_MNSCRATCH()``, then either
+resumes the interrupted code with ``mret`` or treats it as a fatal error. The
+``__set_MDT()``/``__clear_MDT()`` and ``__set_SDT()``/``__clear_SDT()`` accessors
+manage the M-mode and S-mode side, ``__set_DTE()``/``__clear_DTE()`` the delegation bit.
 
 Exception
 ---------
@@ -104,7 +181,10 @@ but you need to take care of the base address alignment according to the number 
    | 513 to 1024         | 4KB                                |
    +---------------------+------------------------------------+
 
-Interrupt number 0~18 is reserved by Nuclei Core.
+Interrupt number 0~15 is reserved by Nuclei Core, and 16/17/18 are the Nuclei custom core interrupt
+numbers: ``16`` = CIDU Inter-processor interrupt (``CCICI``/``IRQ_CCICI``), ``17`` = L2 Cache
+interrupt (``CCERR``/``IRQ_CCERR``), ``18`` = Core Bus error interrupt (``BWEI``/``IRQ_BWEI``), see
+``riscv_encoding.h`` for the matching ``IRQ_*`` macros.
 19~1023 could be used by Silicon Vendor Device.
 
 Below is an example interrupt allocated table:
@@ -130,9 +210,9 @@ Below is an example interrupt allocated table:
         Reserved11_IRQn              =  13,     /*!<  Internal reserved                        */
         Reserved12_IRQn              =  14,     /*!<  Internal reserved                        */
         Reserved13_IRQn              =  15,     /*!<  Internal reserved                        */
-        Reserved14_IRQn              =  16,     /*!<  Internal reserved                        */
-        HardFault_IRQn               =  17,     /*!<  Hard Fault, storage access error         */
-        Reserved15_IRQn              =  18,     /*!<  Internal reserved                        */
+        InterCore_IRQn               =  16,     /*!<  CCICI: CIDU Inter-processor interrupt    */
+        L2Cache_IRQn                 =  17,     /*!<  CCERR: L2 Cache Bus/ECC Error interrupt  */
+        BusError_IRQn                =  18,     /*!<  BWEI: Core Bus error interrupt           */
 
         /******  GD32VF103 Specific External Interrupt Numbers *********************************/
         WWDGT_IRQn                   =  19,     /*!< window watchDog timer interrupt           */

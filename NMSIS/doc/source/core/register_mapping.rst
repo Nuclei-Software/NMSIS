@@ -42,4 +42,6 @@ The table below associates some common register names used in NMSIS to the regis
    +-------------------------+--------------------------------+-------------------------------------------------+
    | SysTimer->MSIP          | msip                           | System Timer SW interrupt Register              |
    +-------------------------+--------------------------------+-------------------------------------------------+
+   | SysTimer->SSIP          | sswi_ssip                      | S-Mode SW interrupt register (SSWI SETSSIP)     |
+   +-------------------------+--------------------------------+-------------------------------------------------+
 

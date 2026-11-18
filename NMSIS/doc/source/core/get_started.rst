@@ -22,8 +22,12 @@ application:
 -  :ref:`core_template_system_device`, which provided general device
    configuration (i.e. for clock and BUS setup).
 
--  :ref:`core_template_device_header` gives access to processor core and all
-   peripherals.
+-  :ref:`core_template_device_header` provides access to processor core and all
+   peripherals. When the SoC uses a multi-cluster layout, the SoC feature header
+   ``socfeature.h`` (defining ``CFG_SOC_CLUSTERID_OFS`` and the derived
+   ``CFG_SOC_LOCAL_HARTID_MASK``) must be included by ``<Device>.h`` **before**
+   ``nmsis_core.h``; refer to the ``socfeature.h`` in `evalsoc in the Nuclei SDK`_
+   as a reference implementation.
 
 .. Note::
 
@@ -269,3 +273,4 @@ By using this header file, the source code can access the functions for :ref:`co
 
 
 .. _Nuclei SDK: https://github.com/Nuclei-Software/nuclei-sdk
+.. _evalsoc in the Nuclei SDK: https://github.com/Nuclei-Software/nuclei-sdk/tree/master/SoC/evalsoc/Common

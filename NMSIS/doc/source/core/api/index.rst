@@ -14,6 +14,7 @@ please click `NMSIS Core Doxygen API Documentation`_.
    core_csr_access.rst
    core_csr_encoding.rst
    core_register_type.rst
+   core_iinfo.rst
    core_intrinsics.rst
    api_nmsis_core_dsp_intrinsic.rst
    core_bitmanip.rst

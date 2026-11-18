@@ -54,9 +54,9 @@ The following example shows the extension of the interrupt vector table for the 
         Reserved11_IRQn              =  13,     /*!<  Internal reserved                        */
         Reserved12_IRQn              =  14,     /*!<  Internal reserved                        */
         Reserved13_IRQn              =  15,     /*!<  Internal reserved                        */
-        Reserved14_IRQn              =  16,     /*!<  Internal reserved                        */
-        HardFault_IRQn               =  17,     /*!<  Hard Fault, storage access error         */
-        Reserved15_IRQn              =  18,     /*!<  Internal reserved                        */
+        InterCore_IRQn               =  16,     /*!<  CCICI: CIDU Inter-processor interrupt    */
+        L2Cache_IRQn                 =  17,     /*!<  CCERR: L2 Cache Bus/ECC Error interrupt  */
+        BusError_IRQn                =  18,     /*!<  BWEI: Core Bus error interrupt           */
 
         /******  GD32VF103 Specific Interrupt Numbers ******************************************/
         WWDGT_IRQn                   =  19,     /*!< window watchDog timer interrupt           */
@@ -93,6 +93,19 @@ nmsis_core.h
 
    - ``__NUCLEI_N_REV`` and ``__NUCLEI_NX_REV`` are deprecated since 1.2.0, please use ``__NUCLEI_CPU_REV`` and ``__NUCLEI_CPU_SERIES`` now.
    - ``__HARTID_OFFSET`` and ``__SYSTIMER_HARTID`` is added since 1.2.0
+   - ``CFG_SOC_CLUSTERID_OFS`` (default 8) and ``CFG_SOC_LOCAL_HARTID_MASK`` (derived, clamped to ``0x7FF``) configure the
+     cluster id / local hart id bit-field split in the ``mhartid``/``shartid`` CSR. They should be defined in the SoC
+     feature header ``socfeature.h``, which is included **before** ``nmsis_core.h`` via ``<Device>.h``; if not defined
+     there, the default fallback values are used.
+   - Four hart related concepts are distinguished in NMSIS-Core:
+
+     - **full hart id** - returned by ``__get_hart_id()`` / ``__get_hart_id_s()``, the full ``mhartid``/``shartid`` value (cluster id + local hart id)
+     - **cluster id** - returned by ``__get_cluster_id()`` / ``__get_cluster_id_s()``, ``mhartid`` shifted right by ``CFG_SOC_CLUSTERID_OFS``
+     - **local hart id** - returned by the new ``__get_local_hart_id()`` / ``__get_local_hart_id_s()``, ``mhartid & CFG_SOC_LOCAL_HARTID_MASK``,
+       this is the value that ``BOOT_HARTID`` (defined in ``<Device>.h``) compares against
+     - **hart index** - returned by ``__get_hart_index()`` / ``__get_hart_index_s()``, local hart id minus ``__HARTID_OFFSET``,
+       used to address per-hart resources (system timer MSIP/MTIMECMP, PLIC context, CIDU core id, SMPCC client id)
+
    - Please check Nuclei SDK evalsoc header file ``evalsoc.h`` for latest cpu macros.
 
 .. _table_template_device_header_1:
@@ -112,7 +125,11 @@ nmsis_core.h
    +------------------------+-------------+------------+---------------------------------------------------------------------------------------------------------------+
    | __IREGION_BASEADDR     | -           | -          | Define Nuclei CPU Internal Region Base Address.                                                               |
    +------------------------+-------------+------------+---------------------------------------------------------------------------------------------------------------+
-   | __HARTID_OFFSET        | -           | -          | Define the offset of the first cpu hart's hartid vs hart index, eg, cpu first hartid is 3, set it to 3.       |
+   | __HARTID_OFFSET        | -           | -          | Offset between local hart id (CFG_SOC_LOCAL_HARTID_MASK) and hart index for per-hart resources.               |
+   +------------------------+-------------+------------+---------------------------------------------------------------------------------------------------------------+
+   | CFG_SOC_CLUSTERID_OFS  | -           | 8          | Cluster id bit offset in mhartid/shartid, define in SoC socfeature.h before nmsis_core.h.                     |
+   +------------------------+-------------+------------+---------------------------------------------------------------------------------------------------------------+
+   | BOOT_HARTID            | -           | 0          | Boot hart local id in cluster, compare with __get_local_hart_id() in startup.                                 |
    +------------------------+-------------+------------+---------------------------------------------------------------------------------------------------------------+
    | __SYSTIMER_PRESENT     | 0 .. 1      | 1          | Define whether Priviate System Timer is present or not. This SysTimer is a Memory Mapped Unit.                |
    +------------------------+-------------+------------+---------------------------------------------------------------------------------------------------------------+

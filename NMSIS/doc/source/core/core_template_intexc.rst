@@ -81,7 +81,7 @@ Interrupt
 
 Click `Interrupt`_ to learn about Nuclei Processor Core Interrupt in Nuclei Spec.
 
-Interrupt could be configured as **CLINT** mode or **ECILC** mode.
+Interrupt could be configured as **CLINT** mode or **ECLIC** mode.
 
 In NMSIS-Core, Interrupt has been configured as **ECLIC** mode during startup in *startup_<Devices>.S*,
 which is also recommended setting using Nuclei Processors.
