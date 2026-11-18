@@ -1830,21 +1830,6 @@ __STATIC_INLINE rv_csr_t __get_nonvec_entry(void)
     }
 }
 
-/**
- * \brief  Get NMI interrupt entry from 'CSR_MNVEC'
- * \details
- * This function get NMI interrupt address from 'CSR_MNVEC'.
- * \return      NMI interrupt handler address
- * \remarks
- * - This function use to get NMI interrupt handler address from 'CSR_MNVEC'. If CSR_MMISC_CTL[9] = 1 'CSR_MNVEC'
- * - will be equal as mtvec. If CSR_MMISC_CTL[9] = 0 'CSR_MNVEC' will be equal as reset vector.
- * - NMI entry is defined via \ref CSR_MMISC_CTL, writing to \ref CSR_MNVEC will be ignored.
- */
-__STATIC_FORCEINLINE rv_csr_t __get_nmi_entry(void)
-{
-    return __RV_CSR_READ(CSR_MNVEC);
-}
-
 /* NOTE: SSUBM CSR is introduced in ECLIC v2, without this the S_Mode vector interrupt nesting
  * and non-vector interrupt nesting will not work properly */
 #if __ECLIC_VER == 2
