@@ -2081,14 +2081,19 @@ INCLUDE_FILE_PATTERNS  =
 # recursively expanded use the := operator instead of the = operator.
 # This tag requires that the tag ENABLE_PREPROCESSING is set to YES.
 
+# The *_BASEADDR values below follow the EvalSoC IREGION layout: the IREGION base
+# 0x18000000 plus the matching IREGION_<block>_OFS offset defined in
+# NMSIS/Core/Include/riscv_encoding.h (IINFO 0x0, ECLIC 0x20000, TIMER 0x30000,
+# SMP 0x40000). __SMPCC_BASEADDR is already at the IREGION layout.
 PREDEFINED             =  __riscv_flen=64 __riscv_vector=1 __riscv_dsp=1 __riscv_bitmanip=1 \
-                    __ECLIC_PRESENT=1 __ECLIC_BASEADDR=0x0C000000 __ECLIC_INTNUM=64 __ECLIC_INTCTLBITS=2 \
+                    __ECLIC_PRESENT=1 __ECLIC_BASEADDR=0x18020000 __ECLIC_INTNUM=64 __ECLIC_INTCTLBITS=2 \
                     __PLIC_PRESENT=1 __SMODE_PRESENT=1 __CCM_PRESENT=1 __SMPCC_PRESENT=1 __SMPCC_BASEADDR=0x18040000 \
                     __PMA_PRESENT=1 __PMA_MACRO_PRESENT=1 __PMA_CSR_NUM=3 __PMA_SEC_CSR_NUM=3 \
-                    __SYSTIMER_PRESENT=1 __SYSTIMER_BASEADDR=0x02000000 __IRQC_PRESENT=1 __IRQC_INTNUM=16 \
+                    __SYSTIMER_PRESENT=1 __SYSTIMER_BASEADDR=0x18030000 __IRQC_PRESENT=1 __IRQC_INTNUM=16 \
                     __HPM_PRESENT=1 __CIDU_PRESENT=1 __SSTC_PRESENT=1  __SPMP_PRESENT=1 __DSP_PRESENT=1 __VECTOR_PRESENT=1 \
                     __PMP_PRESENT=1 __PMP_ENTRY_NUM=16 __SMPU_PRESENT=1 __SPMP_ENTRY_NUM=16 __TEE_PRESENT=1 __FPU_PRESENT=2 \
                     __BITMANIP_PRESENT=1 __ICACHE_PRESENT=1 __DCACHE_PRESENT=1 __CCM_PRESENT=1 __ECC_PRESENT=1 __Vendor_SysTickConfig=0 \
+                    __IINFO_BASEADDR=0x18000000 \
                     __ONLY_FOR_DOXYGEN_DOCUMENT_GENERATION__
 
 # If the MACRO_EXPANSION and EXPAND_ONLY_PREDEF tags are set to YES then this
