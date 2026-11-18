@@ -43,12 +43,41 @@ This is the version of ``V1.7.0`` release, still in development.
   - Remove unused variable in ``CIDU_ResetFirstClaimMode`` in ``core_feature_cidu.h``
   - Add ``IINFO_EnableCCShort()`` and ``IINFO_DisableCCShort()`` APIs in ``core_feature_iinfo.h``
     to enable or disable cluster cache short access.
+  - Add Smrnmi/Smdbltrp (resumable NMI and double trap) support: the ``CSR_MNSCRATCH``, ``CSR_MNEPC``,
+    ``CSR_MNCAUSE`` and ``CSR_MNSTATUS`` CSRs, the ``MSTATUS_MDT``/``MSTATUSH_MDT``/``SSTATUS_SDT`` status bits,
+    the ``MENVCFG_DTE``/``MENVCFGH_DTE`` bits and the ``mmisc_ctl.rnmi_dbtr_en`` bit in ``riscv_encoding.h``,
+    plus the matching accessors and the ``CSR_MNSTATUS_Type``/``CSR_MNCAUSE_Type`` unions in ``core_feature_base.h``
+  - Move ``__get_nmi_entry()``/``__set_nmi_entry()`` from ``core_feature_eclic.h`` to ``core_feature_base.h``:
+    they only access ``CSR_MNVEC`` and are not an ECLIC feature, so a core without ECLIC can use them as well
+  - Extend the ``isa_support1`` IINFO field in ``core_feature_iinfo.h`` with ``rva23``, ``zibi``, ``zfinx``,
+    ``zdinx``, ``zhinx``, ``zba_zbb_zbs`` and ``zbc``, and add the ``IINFO_IsSmrnmiSupported()``/
+    ``IINFO_IsSmdbltrpSupported()``/``IINFO_IsSsdbltrpSupported()`` probes
 
 * **NMSIS-DSP**
 
   - Fix DCT4 test state buffer sizes to prevent out-of-bounds RFFT output writes.
   - Fix FilteringFunctions benchmark coefficient fills to stay within ``NUM_TAPS`` buffers.
   - Fix fast Q15 reference tests to match library saturation and truncation arithmetic.
+
+* **Documentation**
+
+  - Clarify the four hart related concepts (full hart id, cluster id, local hart id and hart index)
+    and the ``CFG_SOC_CLUSTERID_OFS``/``CFG_SOC_LOCAL_HARTID_MASK`` configuration of the SoC feature
+    header ``socfeature.h``
+  - Document the Nuclei custom core interrupt numbers 16/17/18 (``CCICI``/``CCERR``/``BWEI``) and update the
+    interrupt allocation example
+  - Add the NMI/RNMI and double trap section (``CSR_MNVEC`` entry selection via ``CSR_MMISC_CTL[9]``, the RNMI
+    CSRs, the ``MDT``/``SDT``/``DTE`` status bits, the ``RNMI_Init()`` setup sequence and the double trap cause)
+    and a new IINFO API page
+  - Emit the IINFO doxygen groups by defining ``__IINFO_BASEADDR`` in the doxygen config, and follow the
+    IREGION layout for the IINFO/ECLIC/TIMER base addresses
+  - Group the NMI/RNMI entry accessors under the ``NMSIS_Core_IntExc`` doxygen group, so they are
+    documented on the interrupts and exceptions page
+
+* **CI**
+
+  - Upgrade the GitHub actions of the documentation workflow to the Node.js 24 releases
+    (``actions/checkout@v7`` and ``actions/upload-artifact@v7``)
 
 V1.6.0
 ------
