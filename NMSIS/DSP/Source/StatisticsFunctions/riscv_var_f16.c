@@ -103,7 +103,7 @@ RISCV_DSP_ATTRIBUTE void riscv_var_f16(
   }
   l = __riscv_vsetvl_e16m8(1);
   temp00m1 = __riscv_vfmv_v_f_f16m1(0.0f, l);
-   l = __riscv_vsetvlmax_e16m8();
+  l = __riscv_vsetvlmax_e16m8();
   temp00m1 = __riscv_vfredusum_vs_f16m8_f16m1(vsum, temp00m1, l);
   fSum += __riscv_vfmv_f_s_f16m1_f16(temp00m1);
 #else
