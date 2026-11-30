@@ -21,10 +21,127 @@
 #include "../HelperFunctions/ref_helper.c"
 
 #include <stdio.h>
+#include <math.h>
 
 int test_flag_error = 0;
 
 BENCH_DECLARE_VAR();
+
+/* ==== Minimal helper: generate positive-definite Toeplitz phi ===========
+ * phi[k] = sum_{i=1..M} c_i * r_i^{|k|} * cos(w_i * k)
+ * c_i > 0, r_i in (0.85, 0.98), w_i in (0.05, pi/4], plus diagonal loading.
+ * Output is scaled to a q31-safe range: phi[0] <= INT32_MAX/2.
+ */
+#define PHI_MAX_LEN 256
+#define PHI_M_KERNEL 4
+
+static void generate_phi_f32(float32_t *phi, int P)
+{
+    double c[PHI_M_KERNEL], r[PHI_M_KERNEL], w[PHI_M_KERNEL];
+    double phi_d[PHI_MAX_LEN];
+    double maxv = 0.0, scale;
+
+    for (int i = 0; i < PHI_M_KERNEL; i++) {
+        c[i] = 0.5 + 0.5 * ((double)rand() / RAND_MAX);
+        r[i] = 0.85 + 0.13 * ((double)rand() / RAND_MAX);
+        w[i] = 0.05 + (M_PI / 4.0 - 0.05) * ((double)rand() / RAND_MAX);
+    }
+
+    for (int k = 0; k <= P; k++) {
+        double s = 0.0;
+        for (int i = 0; i < PHI_M_KERNEL; i++) {
+            s += c[i] * pow(r[i], (double)k) * cos(w[i] * (double)k);
+        }
+        phi_d[k] = s;
+    }
+
+    phi_d[0] += 1e-3 * phi_d[0]; /* diagonal loading */
+
+    for (int k = 0; k <= P; k++) {
+        double v = fabs(phi_d[k]);
+        if (v > maxv) maxv = v;
+    }
+    scale = 0.5 / maxv;
+    scale = fmin(scale, 0.5 / phi_d[0]);
+
+    for (int k = 0; k <= P; k++) {
+        phi[k] = (float32_t)(phi_d[k] * scale);
+    }
+}
+
+#if defined (RISCV_FLOAT16_SUPPORTED)
+static void generate_phi_f16(float16_t *phi, int P)
+{
+    double c[PHI_M_KERNEL], r[PHI_M_KERNEL], w[PHI_M_KERNEL];
+    double phi_d[PHI_MAX_LEN];
+    double maxv = 0.0, scale;
+
+    for (int i = 0; i < PHI_M_KERNEL; i++) {
+        c[i] = 0.5 + 0.5 * ((double)rand() / RAND_MAX);
+        r[i] = 0.85 + 0.13 * ((double)rand() / RAND_MAX);
+        w[i] = 0.05 + (M_PI / 4.0 - 0.05) * ((double)rand() / RAND_MAX);
+    }
+
+    for (int k = 0; k <= P; k++) {
+        double s = 0.0;
+        for (int i = 0; i < PHI_M_KERNEL; i++) {
+            s += c[i] * pow(r[i], (double)k) * cos(w[i] * (double)k);
+        }
+        phi_d[k] = s;
+    }
+
+    phi_d[0] += 1e-3 * phi_d[0]; /* diagonal loading */
+
+    for (int k = 0; k <= P; k++) {
+        double v = fabs(phi_d[k]);
+        if (v > maxv) maxv = v;
+    }
+    scale = 0.5 / maxv;
+    scale = fmin(scale, 0.5 / phi_d[0]);
+
+    for (int k = 0; k <= P; k++) {
+        phi[k] = (float16_t)(phi_d[k] * scale);
+    }
+}
+#endif
+
+static void generate_phi_q31(q31_t *phi, int P)
+{
+    double c[PHI_M_KERNEL], r[PHI_M_KERNEL], w[PHI_M_KERNEL];
+    double phi_d[PHI_MAX_LEN];
+    double maxv = 0.0, scale;
+
+    for (int i = 0; i < PHI_M_KERNEL; i++) {
+        c[i] = 0.5 + 0.5 * ((double)rand() / RAND_MAX);
+        r[i] = 0.85 + 0.13 * ((double)rand() / RAND_MAX);
+        w[i] = 0.05 + (M_PI / 4.0 - 0.05) * ((double)rand() / RAND_MAX);
+    }
+
+    for (int k = 0; k <= P; k++) {
+        double s = 0.0;
+        for (int i = 0; i < PHI_M_KERNEL; i++) {
+            s += c[i] * pow(r[i], (double)k) * cos(w[i] * (double)k);
+        }
+        phi_d[k] = s;
+    }
+
+    phi_d[0] += 1e-3 * phi_d[0]; /* diagonal loading */
+
+    for (int k = 0; k <= P; k++) {
+        double v = fabs(phi_d[k]);
+        if (v > maxv) maxv = v;
+    }
+    scale = 0.5 * (double)INT32_MAX / maxv;
+    scale = fmin(scale, 0.5 * (double)INT32_MAX / phi_d[0]);
+
+    for (int k = 0; k <= P; k++) {
+        double v = phi_d[k] * scale;
+        if (v > (double)INT32_MAX - 1) v = (double)INT32_MAX - 1;
+        if (v < (double)INT32_MIN + 1) v = (double)INT32_MIN + 1;
+        phi[k] = (q31_t)llround(v);
+    }
+}
+
 //***************************************************************************************
 //				iir		Lattice Filters
 //***************************************************************************************
@@ -34,8 +151,7 @@ static void DSP_levinson_durbin_f32(void)
     float32_t phi[256];
     float32_t a[256], a_ref[256];
     float32_t err, err_ref;
-    for(int i = 0; i < 256; i++)
-        phi[i] = (float32_t) rand();
+    generate_phi_f32(phi, nbCoefs);
     BENCH_START(riscv_levinson_durbin_f32);
     riscv_levinson_durbin_f32(phi, a, &err, nbCoefs);
     BENCH_END(riscv_levinson_durbin_f32);
@@ -64,7 +180,7 @@ static void DSP_levinson_durbin_f16(void)
     float16_t phi[256];
     float16_t a[256], a_ref[256];
     float16_t err, err_ref;
-    generate_rand_f16(phi, 256);
+    generate_phi_f16(phi, nbCoefs);
     BENCH_START(riscv_levinson_durbin_f16);
     riscv_levinson_durbin_f16(phi, a, &err, nbCoefs);
     BENCH_END(riscv_levinson_durbin_f16);
@@ -91,8 +207,7 @@ static void DSP_levinson_durbin_q31(void)
     q31_t phi[256];
     q31_t a[256] = {0}, a_ref[256] = {0};
     q31_t err = 0, err_ref = 0;
-    for(int i = 0; i < 256; i++)
-        phi[i] = (q31_t) rand();
+    generate_phi_q31(phi, nbCoefs);
     BENCH_START(riscv_levinson_durbin_q31);
     riscv_levinson_durbin_q31(phi, a, &err, nbCoefs);
     BENCH_END(riscv_levinson_durbin_q31);
