@@ -55,6 +55,7 @@ This is the version of ``V1.7.0`` release, still in development.
 
 * **NMSIS-DSP**
 
+  - Fix incorrect RVV results in ``riscv_conv_partial_f32`` by using the tail-undisturbed (``tu``) policy.
   - Fix DCT4 test state buffer sizes to prevent out-of-bounds RFFT output writes.
   - Fix FilteringFunctions benchmark coefficient fills to stay within ``NUM_TAPS`` buffers.
   - Fix fast Q15 reference tests to match library saturation and truncation arithmetic.
