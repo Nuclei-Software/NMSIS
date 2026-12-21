@@ -164,7 +164,7 @@ RISCV_DSP_ATTRIBUTE void riscv_absmax_f32(
     out = 0;
     outIndex = 0;
     l = __riscv_vsetvl_e32m1(1);
-    vfloat32m1_t v_zero = __riscv_vfsub_vv_f32m1(v_zero, v_zero, l);
+    vfloat32m1_t v_zero = __riscv_vfmv_v_f_f32m1(0.0f, l);
     for (; (l = __riscv_vsetvl_e32m8(blkCnt)) > 0; blkCnt -= l) {
         v_x = __riscv_vle32_v_f32m8(pIN, l);
         pIN += l;

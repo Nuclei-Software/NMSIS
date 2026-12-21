@@ -62,7 +62,7 @@ RISCV_DSP_ATTRIBUTE float32_t riscv_chebyshev_distance_f32(const float32_t *pA,c
    vfloat32m8_t v_at;
    vfloat32m1_t v_temp;
    l = __riscv_vsetvl_e32m1(1);
-   v_temp = __riscv_vfsub_vv_f32m1(v_temp, v_temp, l);
+   v_temp = __riscv_vfmv_v_f_f32m1(0.0f, l);
    for (; (l = __riscv_vsetvl_e32m8(blkCnt)) > 0; blkCnt -= l) {
       v_x = __riscv_vle32_v_f32m8(pA, l);
       pA += l;
