@@ -63,9 +63,19 @@ RISCV_DSP_ATTRIBUTE void riscv_vexp_f16(
    vfloat16m8_t vx, vy;
    for (; (l = __riscv_vsetvl_e16m8(blkCnt)) > 0; blkCnt -= l) {
      vx = __riscv_vle16_v_f16m8(pSrc, l);
+     vbool2_t outside = __riscv_vmor_mm_b2(
+         __riscv_vmfgt_vf_f16m8_b2(vx, (float16_t)c_exp_hi_f16, l),
+         __riscv_vmflt_vf_f16m8_b2(vx, (float16_t)c_exp_lo_f16, l), l);
+     outside = __riscv_vmor_mm_b2(
+         outside, __riscv_vmfne_vv_f16m8_b2(vx, vx, l), l);
+     if (__riscv_vcpop_m_b2(outside, l)) {
+       for (size_t i = 0; i < l; ++i)
+         pDst[i] = (float16_t)expf((float32_t)pSrc[i]);
+     } else {
+       vy = exp_ps_f16_m8(vx, l);
+       __riscv_vse16_v_f16m8(pDst, vy, l);
+     }
      pSrc += l;
-     vy = exp_ps_f16_m8(vx, l);
-     __riscv_vse16_v_f16m8(pDst, vy, l);
      pDst += l;
    }
 #else
