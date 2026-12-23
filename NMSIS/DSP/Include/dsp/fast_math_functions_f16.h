@@ -89,6 +89,10 @@ __STATIC_FORCEINLINE riscv_status riscv_sqrt_f16(
   @param[in]     pSrc       points to the input vector
   @param[out]    pDst       points to the output vector
   @param[in]     blockSize  number of samples in each vector
+  @note          For the RVV Zvfh approximation, use finite inputs in
+                 [-10.7421875, 10.7421875]. The implementation clamps
+                 inputs to this interval. NaNs may produce finite results,
+                 and subnormal results may be flushed to zero.
  */
   void riscv_vexp_f16(
   const float16_t * pSrc,

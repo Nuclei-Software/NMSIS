@@ -56,6 +56,10 @@
   @param[in]     pSrc       points to the input vector
   @param[out]    pDst       points to the output vector
   @param[in]     blockSize  number of samples in each vector
+  @note          For the RVV Zve32f approximation, use finite inputs in
+                 [-88.3762626647949, 88.3762626647949]. The implementation
+                 clamps inputs to this interval. NaNs may produce finite
+                 results, and subnormal results may be flushed to zero.
  */
 RISCV_DSP_ATTRIBUTE void riscv_vexp_f32(
   const float32_t * pSrc,
